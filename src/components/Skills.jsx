@@ -41,23 +41,23 @@ const skills = [
 
 export default function Skills() {
   return (
-    <section id="skills" className="section" style={{ flexDirection: 'column' }}>
-      <h2 style={{ fontSize: '1rem', color: 'var(--text-muted)', letterSpacing: '0.2em', marginBottom: '1rem' }}>
-        TECHNICAL SKILLS
-      </h2>
-      <p style={{ maxWidth: '600px', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-        A collection of technologies, libraries, and tools I work with daily to engineer secure, high-performance web systems.
+    <div className="skills-container">
+      <h3 className="skills-title">TECHNICAL ARSENAL</h3>
+      <p className="skills-subtitle">
+        A curated selection of technologies and libraries I work with daily to engineer secure, high-performance digital systems.
       </p>
       
       <div className="skills-grid">
         {skills.map((skill) => (
           <div key={skill.id} className="skill-card">
-            <img src={skill.icon} alt={skill.name} className="skill-icon" />
-            <h3 className="skill-name">{skill.name}</h3>
+            <div className="skill-header">
+              <img src={skill.icon} alt={skill.name} className="skill-icon" />
+              <h4 className="skill-name">{skill.name}</h4>
+            </div>
             <p className="skill-desc">{skill.desc}</p>
           </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

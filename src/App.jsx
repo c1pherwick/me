@@ -33,18 +33,54 @@ function PageViewTracker() {
   return null;
 }
 
+// Custom Scroll Reveal Observer to activate fade-in animations on viewport entry
+function ScrollRevealObserver() {
+  const { pathname, hash } = useLocation();
+  
+  useEffect(() => {
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px -10px -50px 0px', // slightly offset trigger point
+      threshold: 0.05,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+        }
+      });
+    }, observerOptions);
+
+    // Timeout to make sure React rendering and state loads are complete
+    const timer = setTimeout(() => {
+      const revealElements = document.querySelectorAll('.reveal-on-scroll');
+      revealElements.forEach((el) => observer.observe(el));
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [pathname, hash]);
+
+  return null;
+}
+
 function Navbar() {
   const location = useLocation();
   const activeLink = location.pathname === '/projects' ? 'projects' : (location.hash ? location.hash.substring(1) : 'hero');
 
   return (
     <header className="navbar">
-      <Link to="/" className="logo">BISHNU NEUPANE</Link>
-      <nav className="nav-links">
-        <Link to="/#about" className={`nav-link ${activeLink === 'about' ? 'active' : ''}`}>ABOUT</Link>
-        <Link to="/projects" className={`nav-link ${activeLink === 'projects' ? 'active' : ''}`}>PROJECTS</Link>
-        <Link to="/#contact" className={`nav-link ${activeLink === 'contact' ? 'active' : ''}`}>CONTACT</Link>
-      </nav>
+      <div className="nav-container">
+        <Link to="/" className="logo">BISHNU NEUPANE</Link>
+        <nav className="nav-links">
+          <Link to="/#about" className={`nav-link ${activeLink === 'about' ? 'active' : ''}`}>ABOUT</Link>
+          <Link to="/projects" className={`nav-link ${activeLink === 'projects' ? 'active' : ''}`}>PROJECTS</Link>
+          <Link to="/#contact" className={`nav-link ${activeLink === 'contact' ? 'active' : ''}`}>CONTACT</Link>
+        </nav>
+      </div>
     </header>
   );
 }
@@ -52,11 +88,14 @@ function Navbar() {
 function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-left">© {new Date().getFullYear()} Bishnu Neupane — All rights reserved.</div>
-      <div className="footer-right">KATHMANDU, NEPAL</div>
+      <div className="footer-container">
+        <div className="footer-left">© {new Date().getFullYear()} Bishnu Neupane — All rights reserved.</div>
+        <div className="footer-right">KATHMANDU, NEPAL</div>
+      </div>
     </footer>
   );
 }
+
 
 function Home() {
   return (
@@ -72,8 +111,15 @@ function Home() {
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [analyticsEvents, setAnalyticsEvents] = useState([]);
+  
   const dotRef = useRef(null);
   const outlineRef = useRef(null);
+  
+  // LERP Coordinates tracking mouse coordinates smoothly
+  const mouseCoords = useRef({ x: 0, y: 0 });
+  const dotCoords = useRef({ x: 0, y: 0 });
+  const outlineCoords = useRef({ x: 0, y: 0 });
+  
   const scrollMilestones = useRef({ reached50: false, reached90: false });
 
   useEffect(() => {
@@ -81,20 +127,45 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  // requestAnimationFrame LERP custom cursor loop
   useEffect(() => {
     if (loading) return;
-    const moveCursor = (e) => {
+
+    const handleMouseMove = (e) => {
+      mouseCoords.current.x = e.clientX;
+      mouseCoords.current.y = e.clientY;
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+
+    let frameId;
+    const renderCursor = () => {
+      // Instant movement for core dot
+      dotCoords.current.x = mouseCoords.current.x;
+      dotCoords.current.y = mouseCoords.current.y;
+      
+      // LERP (12% speed linear interpolation) for smooth outline inertia
+      outlineCoords.current.x += (mouseCoords.current.x - outlineCoords.current.x) * 0.12;
+      outlineCoords.current.y += (mouseCoords.current.y - outlineCoords.current.y) * 0.12;
+      
       if (dotRef.current) {
-        dotRef.current.style.left = `${e.clientX}px`;
-        dotRef.current.style.top = `${e.clientY}px`;
+        dotRef.current.style.left = `${dotCoords.current.x}px`;
+        dotRef.current.style.top = `${dotCoords.current.y}px`;
       }
       if (outlineRef.current) {
-        outlineRef.current.style.left = `${e.clientX}px`;
-        outlineRef.current.style.top = `${e.clientY}px`;
+        outlineRef.current.style.left = `${outlineCoords.current.x}px`;
+        outlineRef.current.style.top = `${outlineCoords.current.y}px`;
       }
+
+      frameId = requestAnimationFrame(renderCursor);
     };
-    window.addEventListener('mousemove', moveCursor);
-    return () => window.removeEventListener('mousemove', moveCursor);
+
+    renderCursor();
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      cancelAnimationFrame(frameId);
+    };
   }, [loading]);
 
   useEffect(() => {
@@ -156,6 +227,7 @@ export default function App() {
     <Router>
       <ScrollToHash />
       <PageViewTracker />
+      <ScrollRevealObserver />
 
       {loading && (
         <div className="loading-overlay" style={{ opacity: loading ? 1 : 0 }}>
@@ -186,8 +258,8 @@ export default function App() {
       <div style={{ pointerEvents: 'none', position: 'fixed', bottom: 20, right: 20, zIndex: 9999 }}>
         {analyticsEvents.map((event) => (
           <div key={event.id} className="analytics-visualizer">
-            <div style={{ fontWeight: '500', marginBottom: '4px', color: '#10B981', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.65rem', letterSpacing: '0.1em' }}>
-              <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
+            <div style={{ fontWeight: '600', marginBottom: '4px', color: '#c9ff57', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.65rem', letterSpacing: '0.1em' }}>
+              <span className="pulse-dot" style={{ width: '4px', height: '4px', boxShadow: 'none' }}></span>
               GA4 EVENT
             </div>
             <div style={{ color: 'var(--white)', fontWeight: 'bold', fontSize: '0.8rem' }}>{event.eventName}</div>
@@ -200,3 +272,4 @@ export default function App() {
     </Router>
   );
 }
+

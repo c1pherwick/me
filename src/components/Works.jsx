@@ -45,37 +45,39 @@ export default function Works() {
   };
 
   return (
-    <section id="works" className="section" style={{ flexDirection: 'column' }}>
-      <div className="section-label">
-        <span className="section-number">02</span>
-        <span className="section-line" />
-        <span className="section-name">Selected Works</span>
-      </div>
-
-      <div className="works-container">
-        <div className="works-header">
-          <div>PROJECT</div>
-          <div>DISCIPLINE</div>
-          <div style={{ textAlign: 'right' }}>YEAR</div>
+    <section id="works" className="section">
+      <div className="section-container">
+        <div className="section-label reveal-on-scroll">
+          <span className="section-number">02</span>
+          <span className="section-line" />
+          <span className="section-name">Selected Works</span>
         </div>
 
-        <div className="works-list">
-          {projects.map((project) => (
-            <a
-              key={project.id}
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="work-item"
-              onMouseEnter={() => handleMouseEnter(project)}
-              onMouseLeave={handleMouseLeave}
-              onClick={() => handleProjectClick(project)}
-            >
-              <div className="work-name">{project.name}</div>
-              <div className="work-discipline">{project.discipline}</div>
-              <div className="work-year" style={{ textAlign: 'right' }}>{project.year}</div>
-            </a>
-          ))}
+        <div className="works-container reveal-on-scroll reveal-delay-1">
+          <div className="works-header">
+            <div>PROJECT</div>
+            <div>DISCIPLINE</div>
+            <div style={{ textAlign: 'right' }}>YEAR</div>
+          </div>
+
+          <div className="works-list">
+            {projects.map((project) => (
+              <a
+                key={project.id}
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="work-item"
+                onMouseEnter={() => handleMouseEnter(project)}
+                onMouseLeave={handleMouseLeave}
+                onClick={() => handleProjectClick(project)}
+              >
+                <div className="work-name">{project.name}</div>
+                <div className="work-discipline">{project.discipline}</div>
+                <div className="work-year" style={{ textAlign: 'right' }}>{project.year}</div>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -93,4 +95,6 @@ export default function Works() {
       </div>
     </section>
   );
+
 }
+
